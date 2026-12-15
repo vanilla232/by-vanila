@@ -1,0 +1,213 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf_field %}
+
+{% block title %}{{ "Редактирование подборки" if collection else "Новая подборка" }}. Админка. by Vanilla{% endblock %}
+{% block description %}Редактирование подборки, инструментов и источников.{% endblock %}
+
+{% block content %}
+<section class="admin-page">
+  <div class="container">
+    <div class="admin-head">
+      <div>
+        <p class="eyebrow eyebrow-dark">Админка</p>
+        <h1>{{ "Редактирование подборки" if collection else "Новая подборка" }}</h1>
+        <p class="page-lead">{{ "Меняйте текст, инструменты и источники. Адрес страницы останется прежним." if collection else "Заполните основу. Инструменты и источники добавим после сохранения." }}</p>
+      </div>
+      <div class="admin-head-actions">
+        <a class="button button-outline" href="{{ url_for('admin.dashboard') }}">К списку</a>
+        {% if collection %}
+        <a class="button" href="{{ url_for('public.collection_detail', slug=collection.slug) }}" target="_blank" rel="noopener">Открыть на сайте</a>
+        {% endif %}
+      </div>
+    </div>
+
+    {% include "admin/_nav.html" %}
+
+    <form class="admin-form-grid" method="post" novalidate>
+      {{ csrf_field() }}
+
+      <div class="admin-form-main">
+        {% if errors %}
+        <div class="form-error" role="alert">Проверьте поля ниже. Некоторые данные не сохранились.</div>
+        {% endif %}
+
+        <section class="admin-panel">
+          <div class="panel-heading">
+            <h2>Текст подборки</h2>
+          </div>
+
+          <div class="field">
+            <label for="collection-title">Заголовок</label>
+            <input id="collection-title" type="text" name="title" value="{{ form.title }}" maxlength="140" required{% if errors.title %} aria-invalid="true" aria-describedby="collection-title-error"{% endif %}>
+            {% if errors.title %}
+            <p class="field-error" id="collection-title-error">{{ errors.title }}</p>
+            {% endif %}
+          </div>
+
+          <div class="field">
+            <label for="collection-category">Тема</label>
+            <select id="collection-category" name="category_id" required{% if errors.category_id %} aria-invalid="true" aria-describedby="collection-category-error"{% endif %}>
+              <option value="">Выберите тему</option>
+              {% for category in categories %}
+              <option value="{{ category.id }}"{% if form.category_id == category.id|string %} selected{% endif %}>{{ category.name }}</option>
+              {% endfor %}
+            </select>
+            {% if errors.category_id %}
+            <p class="field-error" id="collection-category-error">{{ errors.category_id }}</p>
+            {% endif %}
+          </div>
+
+          <div class="field">
+            <label for="collection-summary">Краткое описание</label>
+            <textarea id="collection-summary" name="summary" rows="3" maxlength="300" required{% if errors.summary %} aria-invalid="true" aria-describedby="collection-summary-error"{% endif %}>{{ form.summary }}</textarea>
+            <p class="field-hint">Показывается в карточке и поиске. До 300 символов.</p>
+            {% if errors.summary %}
+            <p class="field-error" id="collection-summary-error">{{ errors.summary }}</p>
+            {% endif %}
+          </div>
+
+          <div class="field">
+            <label for="collection-intro">Вводный текст</label>
+            <textarea id="collection-intro" name="intro" rows="7" required{% if errors.intro %} aria-invalid="true" aria-describedby="collection-intro-error"{% endif %}>{{ form.intro }}</textarea>
+            <p class="field-hint">Абзацы разделяйте пустой строкой.</p>
+            {% if errors.intro %}
+            <p class="field-error" id="collection-intro-error">{{ errors.intro }}</p>
+            {% endif %}
+          </div>
+
+          <div class="field">
+            <label for="collection-need">Что реально нужно</label>
+            <textarea id="collection-need" name="need_to_know" rows="5" required{% if errors.need_to_know %} aria-invalid="true" aria-describedby="collection-need-error"{% endif %}>{{ form.need_to_know }}</textarea>
+            <p class="field-hint">Каждый пункт с новой строки. Это список с галочками на странице.</p>
+            {% if errors.need_to_know %}
+            <p class="field-error" id="collection-need-error">{{ errors.need_to_know }}</p>
+            {% endif %}
+          </div>
+
+          <div class="field">
+            <label for="collection-marketing">Что продают</label>
+            <textarea id="collection-marketing" name="marketing_note" rows="6" required{% if errors.marketing_note %} aria-invalid="true" aria-describedby="collection-marketing-error"{% endif %}>{{ form.marketing_note }}</textarea>
+            <p class="field-hint">Отдельный блок о рекламе, лишних тарифах и том, без чего можно обойтись.</p>
+            {% if errors.marketing_note %}
+            <p class="field-error" id="collection-marketing-error">{{ errors.marketing_note }}</p>
+            {% endif %}
+          </div>
+        </section>
+      </div>
+
+      <aside class="admin-form-side">
+        <section class="admin-panel">
+          <div class="panel-heading">
+            <h2>Публикация</h2>
+          </div>
+          <label class="checkbox-row">
+            <input type="checkbox" name="published" value="1"{% if form.published %} checked{% endif %}>
+            <span>Опубликована</span>
+          </label>
+          <p class="field-hint">Снимите галочку, чтобы скрыть подборку от пользователей.</p>
+          <label class="checkbox-row">
+            <input type="checkbox" name="featured" value="1"{% if form.featured %} checked{% endif %}>
+            <span>Показывать на главной</span>
+          </label>
+          <p class="field-hint">На главной показываются три подборки. Если отметить больше, порядок решит дата обновления.</p>
+        </section>
+
+        {% if collection %}
+        <section class="admin-panel admin-info-panel">
+          <div class="panel-heading">
+            <h2>Сведения</h2>
+          </div>
+          <dl class="admin-meta">
+            <div><dt>Адрес</dt><dd>/collections/{{ collection.slug }}</dd></div>
+            <div><dt>Создана</dt><dd>{{ collection.created_at|ru_date }}</dd></div>
+            <div><dt>Обновлена</dt><dd>{{ collection.updated_at|ru_date }}</dd></div>
+          </dl>
+        </section>
+        {% endif %}
+
+        <div class="form-actions form-actions-stack">
+          <button class="button button-block" type="submit">{{ "Сохранить изменения" if collection else "Создать подборку" }}</button>
+          <a class="button button-outline button-block" href="{{ url_for('admin.dashboard') }}">Отмена</a>
+        </div>
+      </aside>
+    </form>
+
+    {% if collection %}
+    <section class="admin-panel">
+      <div class="panel-heading">
+        <div>
+          <h2>Инструменты</h2>
+          <span>{{ tools|length }} {{ plural(tools|length, "инструмент", "инструмента", "инструментов") }}</span>
+        </div>
+        <a class="button button-small" href="{{ url_for('admin.tool_create', collection_id=collection.id) }}">Добавить инструмент</a>
+      </div>
+      {% if tools %}
+      <div class="admin-list">
+        {% for tool in tools %}
+        <div class="admin-list-row">
+          <span class="admin-list-order">{{ tool.position }}</span>
+          <div class="admin-list-body">
+            <strong>{{ tool.name }}</strong>
+            <span class="admin-item-sub">{{ tool.url }}</span>
+          </div>
+          <span class="verdict verdict-{{ tool.verdict }}">{{ tool.verdict|verdict_label }}</span>
+          <div class="admin-list-actions">
+            <a class="link-button" href="{{ url_for('admin.tool_edit', tool_id=tool.id) }}">Изменить</a>
+            <form method="post" action="{{ url_for('admin.tool_delete', tool_id=tool.id) }}" data-confirm="Удалить инструмент «{{ tool.name }}» из подборки?">
+              {{ csrf_field() }}
+              <button class="link-button link-button-danger" type="submit">Удалить</button>
+            </form>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p class="muted">Инструментов пока нет. Добавьте хотя бы один, чтобы подборка была полезной.</p>
+      {% endif %}
+    </section>
+
+    <section class="admin-panel">
+      <div class="panel-heading">
+        <div>
+          <h2>Источники</h2>
+          <span>{{ sources|length }} {{ plural(sources|length, "источник", "источника", "источников") }}</span>
+        </div>
+        <a class="button button-small" href="{{ url_for('admin.source_create', collection_id=collection.id) }}">Добавить источник</a>
+      </div>
+      {% if sources %}
+      <div class="admin-list">
+        {% for source in sources %}
+        <div class="admin-list-row">
+          <div class="admin-list-body">
+            <strong>{{ source.title }}</strong>
+            <span class="admin-item-sub">{{ source.publisher }}, {{ source.url }}</span>
+          </div>
+          <div class="admin-list-actions">
+            <a class="link-button" href="{{ url_for('admin.source_edit', source_id=source.id) }}">Изменить</a>
+            <form method="post" action="{{ url_for('admin.source_delete', source_id=source.id) }}" data-confirm="Удалить источник «{{ source.title }}»?">
+              {{ csrf_field() }}
+              <button class="link-button link-button-danger" type="submit">Удалить</button>
+            </form>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p class="muted">Официальных источников пока нет. Это снижает доверие к подборке.</p>
+      {% endif %}
+    </section>
+
+    <section class="admin-panel admin-danger">
+      <div>
+        <h2>Удалить подборку</h2>
+        <p>Вместе с подборкой исчезнут её инструменты, источники и отзывы. Отменить это через интерфейс нельзя.</p>
+      </div>
+      <form method="post" action="{{ url_for('admin.collection_delete', collection_id=collection.id) }}" data-confirm="Удалить подборку «{{ collection.title }}» вместе с инструментами, источниками и отзывами?">
+        {{ csrf_field() }}
+        <button class="button button-danger" type="submit">Удалить навсегда</button>
+      </form>
+    </section>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

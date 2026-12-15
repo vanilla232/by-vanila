@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+
+{% block title %}Правила. by Vanilla{% endblock %}
+{% block description %}Как by Vanilla отбирает инструменты, что означают вердикты и когда подборки обновляются.{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div class="container">
+    <div class="page-head-row">
+      <div>
+        <p class="eyebrow">правила</p>
+        <h1>Как мы проверяем</h1>
+        <p class="page-lead">Берём одну задачу, сравниваем несколько способов её решить и оставляем то, что помогает. Остальное не добавляем.</p>
+      </div>
+      <div class="page-count">
+        <strong>{{ stats.tools }}</strong>
+        <span>{{ plural(stats.tools, "инструмент", "инструмента", "инструментов") }} в {{ stats.collections }} {{ plural(stats.collections, "подборке", "подборках", "подборках") }}</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container method-grid">
+    <div class="method-main">
+      <div class="method-block" data-reveal>
+        <p class="section-kicker">порядок</p>
+        <h2>Пять шагов</h2>
+        <ol class="step-list">
+          <li>
+            <span class="step-number">01</span>
+            <div>
+              <h3>Формулируем задачу</h3>
+              <p>Не «программы для PDF», а «сжать скан договора и не потерять текст».</p>
+            </div>
+          </li>
+          <li>
+            <span class="step-number">02</span>
+            <div>
+              <h3>Собираем варианты</h3>
+              <p>Онлайн-сервис, программа для компьютера, встроенная функция и платный продукт. Четыре разных подхода полезнее четырёх похожих ссылок.</p>
+            </div>
+          </li>
+          <li>
+            <span class="step-number">03</span>
+            <div>
+              <h3>Читаем официальные источники</h3>
+              <p>Открываем сайт производителя, документацию и условия тарифа. Сторонний обзор может помочь, но основа у нас официальная.</p>
+            </div>
+          </li>
+          <li>
+            <span class="step-number">04</span>
+            <div>
+              <h3>Ставим вердикт</h3>
+              <p>Нужно, Достаточно, Для особого случая или Маркетинг. Вердикт относится к задаче, а не к программе.</p>
+            </div>
+          </li>
+          <li>
+            <span class="step-number">05</span>
+            <div>
+              <h3>Добавляем отзывы и дату</h3>
+              <p>Читатели пишут, что получилось. Мы указываем дату обновления и пересматриваем подборку, если условия изменились.</p>
+            </div>
+          </li>
+        </ol>
+      </div>
+
+      <div class="method-block" data-reveal>
+        <p class="section-kicker">словарь</p>
+        <h2>Что означают пометки</h2>
+        <div class="verdict-guide">
+          <div class="verdict-guide-row">
+            <span class="verdict verdict-need">Нужно</span>
+            <p>Основной инструмент для этой задачи.</p>
+          </div>
+          <div class="verdict-guide-row">
+            <span class="verdict verdict-enough">Достаточно</span>
+            <p>Простой вариант без лишних функций. Подходит для разовой задачи.</p>
+          </div>
+          <div class="verdict-guide-row">
+            <span class="verdict verdict-special">Для особого случая</span>
+            <p>Полезен при ограничениях: нужна работа без интернета или уже есть этот инструмент.</p>
+          </div>
+          <div class="verdict-guide-row">
+            <span class="verdict verdict-marketing">Маркетинг</span>
+            <p>Продукт или тариф, который для этой задачи не обязателен. Он может быть хорошим, но покупать его ради одного дела не нужно.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="method-block" data-reveal>
+        <p class="section-kicker">границы</p>
+        <h2>Чего здесь нет</h2>
+        <ul class="check-list">
+          <li><span class="check-mark" aria-hidden="true">+</span><span>Бесконечной ленты рекомендаций.</span></li>
+          <li><span class="check-mark" aria-hidden="true">+</span><span>Партнёрских ссылок и рекламных вставок.</span></li>
+          <li><span class="check-mark" aria-hidden="true">+</span><span>Списков на двадцать пунктов, где половина нужна для солидного вида.</span></li>
+          <li><span class="check-mark" aria-hidden="true">+</span><span>Обещания «навсегда». Сервисы меняются.</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <aside class="method-aside">
+      <div class="method-note" data-reveal>
+        <p class="side-label">обновления</p>
+        <p>В декабре 2026 года remove.bg перестал работать как отдельный сайт и переехал в Canva. Pocket закрылся в 2025 году.</p>
+        <p>Поэтому у каждой подборки есть дата обновления. Если инструмент меняет условия, мы это учитываем.</p>
+        <p class="method-date">последняя проверка: {{ last_updated|ru_date }}</p>
+      </div>
+      <div class="method-note" data-reveal>
+        <p class="side-label">каталог</p>
+        <p>{{ stats.collections }} {{ plural(stats.collections, "подборка", "подборки", "подборок") }}, {{ stats.tools }} {{ plural(stats.tools, "инструмент", "инструмента", "инструментов") }}. Можно открыть любую или найти задачу через поиск.</p>
+        <a class="button button-small button-outline" href="{{ url_for('public.catalog') }}">В каталог</a>
+      </div>
+    </aside>
+  </div>
+</section>
+{% endblock %}

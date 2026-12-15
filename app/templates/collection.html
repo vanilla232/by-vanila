@@ -1,0 +1,284 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf_field, stars %}
+
+{% block title %}{{ collection.title }}. by Vanilla{% endblock %}
+{% block description %}{{ collection.summary }}{% endblock %}
+
+{% block content %}
+<article class="collection-page" style="--accent: {{ collection.category_color }}">
+  <header class="collection-head-wrap">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="Хлебные крошки">
+        <a href="{{ url_for('public.home') }}">Главная</a>
+        <span aria-hidden="true">/</span>
+        <a href="{{ url_for('public.catalog') }}">Подборки</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">{{ collection.category_name }}</span>
+      </nav>
+
+      {% if not collection.published %}
+      <div class="draft-banner">
+        <span>Черновик. Подборка видна только администратору.</span>
+        <a href="{{ url_for('admin.collection_edit', collection_id=collection.id) }}">Редактировать</a>
+      </div>
+      {% endif %}
+
+      <div class="collection-headline">
+        <p class="eyebrow">{{ collection.category_name }}</p>
+        <h1>{{ collection.title }}</h1>
+        <p class="collection-summary">{{ collection.summary }}</p>
+      </div>
+    </div>
+  </header>
+
+  <div class="container collection-grid">
+    <aside class="collection-side">
+      <section class="side-panel">
+        <p class="side-label">подборка</p>
+        <dl class="side-facts">
+          <div>
+            <dt>оценка</dt>
+            <dd>
+              {% if collection.review_count %}
+              {{ collection.rating|rating_value }} <span class="side-star" aria-hidden="true">★</span>
+              {% else %}
+              нет
+              {% endif %}
+            </dd>
+          </div>
+          <div>
+            <dt>отзывы</dt>
+            <dd>{{ collection.review_count }}</dd>
+          </div>
+          <div>
+            <dt>инструменты</dt>
+            <dd>{{ tools|length }}</dd>
+          </div>
+          <div>
+            <dt>обновлено</dt>
+            <dd>{{ collection.updated_at|ru_date }}</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="side-panel">
+        <p class="side-label">действия</p>
+        <div class="side-actions">
+          {% if current_user %}
+          <form method="post" action="{{ url_for('public.toggle_favorite', slug=collection.slug) }}">
+            {{ csrf_field() }}
+            <input type="hidden" name="next" value="{{ request.path }}">
+            <button class="button button-small button-wide button-favorite{% if is_favorite %} is-active{% endif %}" type="submit">{{ "Убрать из избранного" if is_favorite else "В избранное" }}</button>
+          </form>
+          {% else %}
+          <a class="button button-small button-wide button-outline" href="{{ url_for('auth.login', next=request.path) }}">Войти, чтобы сохранить</a>
+          {% endif %}
+          <button class="button button-small button-wide button-outline" type="button" data-copy-link>Скопировать ссылку</button>
+          {% if current_user and current_user.role == 'admin' %}
+          <a class="button button-small button-wide button-ghost" href="{{ url_for('admin.collection_edit', collection_id=collection.id) }}">Редактировать</a>
+          {% endif %}
+        </div>
+      </section>
+    </aside>
+
+    <div class="collection-main">
+      <section class="collection-intro" data-reveal>
+        {% for paragraph in collection.intro|paragraphs %}
+        <p>{{ paragraph }}</p>
+        {% endfor %}
+      </section>
+
+      <section class="need-block" data-reveal>
+        <div class="block-heading">
+          <span class="block-number">01</span>
+          <h2>Что реально нужно</h2>
+        </div>
+        <ul class="check-list">
+          {% for line in collection.need_to_know|lines %}
+          <li>
+            <span class="check-mark" aria-hidden="true">+</span>
+            <span>{{ line }}</span>
+          </li>
+          {% endfor %}
+        </ul>
+      </section>
+
+      <section class="collection-section" id="tools" data-reveal>
+        <div class="section-title-row">
+          <div class="block-heading">
+            <span class="block-number">02</span>
+            <h2>Инструменты и вердикты</h2>
+          </div>
+          <span class="section-note">{{ tools|length }} {{ plural(tools|length, "вариант", "варианта", "вариантов") }}</span>
+        </div>
+
+        {% if tools %}
+        <div class="table-wrap">
+          <table class="verdict-table">
+            <thead>
+              <tr>
+                <th scope="col">Инструмент</th>
+                <th scope="col">Вердикт</th>
+                <th scope="col">Зачем он здесь</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for tool in tools %}
+              <tr>
+                <td data-label="Инструмент">
+                  <a class="tool-link" href="{{ tool.url }}" target="_blank" rel="noopener noreferrer">
+                    <span class="tool-mark" aria-hidden="true">{{ tool.name|first|upper }}</span>
+                    <span class="tool-text">
+                      <strong>{{ tool.name }}</strong>
+                      <small>{{ tool.url|domain_text }}</small>
+                    </span>
+                  </a>
+                </td>
+                <td data-label="Вердикт">
+                  <span class="verdict verdict-{{ tool.verdict }}">{{ tool.verdict|verdict_label }}</span>
+                </td>
+                <td data-label="Зачем он здесь" class="tool-note">{{ tool.note }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        <p class="table-footnote">Вердикт относится к задаче, а не к качеству программы.</p>
+        {% else %}
+        <div class="empty-inline">
+          <p>Инструменты в подборку ещё не добавлены.</p>
+        </div>
+        {% endif %}
+      </section>
+
+      <section class="marketing-block" data-reveal>
+        <p class="marketing-kicker">слово редакции</p>
+        <h2>Что продают</h2>
+        <p>{{ collection.marketing_note }}</p>
+      </section>
+
+      <section class="collection-section sources-section" id="sources" data-reveal>
+        <div class="section-title-row">
+          <div class="block-heading">
+            <span class="block-number">03</span>
+            <h2>Официальные источники</h2>
+          </div>
+          <span class="section-note">проверено {{ collection.updated_at|ru_date }}</span>
+        </div>
+        <ol class="source-list">
+          {% for source in sources %}
+          <li>
+            <a href="{{ source.url }}" target="_blank" rel="noopener noreferrer">
+              <span class="source-publisher">{{ source.publisher }}</span>
+              <span class="source-title">{{ source.title }}</span>
+              <span class="source-domain">{{ source.url|domain_text }}</span>
+            </a>
+          </li>
+          {% endfor %}
+        </ol>
+      </section>
+
+      <section class="collection-section reviews-section" id="reviews" data-reveal>
+        <div class="section-title-row">
+          <div class="block-heading">
+            <span class="block-number">04</span>
+            <h2>Отзывы</h2>
+          </div>
+          <span class="section-note">{{ collection.review_count }} {{ plural(collection.review_count, "отзыв", "отзыва", "отзывов") }}</span>
+        </div>
+
+        {% if collection.review_count %}
+        <div class="review-score">
+          <strong>{{ collection.rating|rating_value }}</strong>
+          <div>
+            {{ stars(collection.rating|round|int) }}
+            <span>из 5 по {{ collection.review_count }} {{ plural(collection.review_count, "отзыву", "отзывам", "отзывам") }}</span>
+          </div>
+        </div>
+        {% endif %}
+
+        <div class="review-list">
+          {% for review in reviews %}
+          <article class="review-card">
+            <div class="review-head">
+              <span class="review-avatar" aria-hidden="true">{{ review.user_name|first|upper }}</span>
+              <div class="review-author">
+                <strong>{{ review.user_name }}</strong>
+                <time datetime="{{ review.created_at[:10] }}">{{ review.created_at|ru_date }}</time>
+              </div>
+              {{ stars(review.rating) }}
+            </div>
+            <p class="review-body">{{ review.body }}</p>
+            {% if current_user and (review.user_id == current_user.id or current_user.role == 'admin') %}
+            <div class="review-actions">
+              {% if my_review and my_review.id == review.id %}
+              <span class="review-own">ваш отзыв</span>
+              {% endif %}
+              <form method="post" action="{{ url_for('public.delete_review', review_id=review.id) }}" data-confirm="Удалить отзыв? Это действие нельзя отменить.">
+                {{ csrf_field() }}
+                <input type="hidden" name="next" value="{{ request.path }}#reviews">
+                <button class="link-button" type="submit">удалить</button>
+              </form>
+            </div>
+            {% endif %}
+          </article>
+          {% else %}
+          <div class="empty-inline">
+            <p>Здесь пока нет отзывов. Расскажите, что у вас получилось.</p>
+          </div>
+          {% endfor %}
+        </div>
+
+        {% if current_user %}
+        <div class="review-form-wrap">
+          <h3>{{ "Ваш отзыв" if my_review else "Оставить отзыв" }}</h3>
+          <p class="form-hint">{{ "Можно изменить оценку и текст. Отзыв сразу появится на странице." if my_review else "Пишите по делу: что проверили, что получилось, что не устроило." }}</p>
+          <form class="review-form" method="post" action="{{ url_for('public.save_review', slug=collection.slug) }}" novalidate>
+            {{ csrf_field() }}
+            <fieldset class="rating-field">
+              <legend>Оценка</legend>
+              <div class="rating-options">
+                {% for value in [5, 4, 3, 2, 1] %}
+                <label class="rating-option">
+                  <input type="radio" name="rating" value="{{ value }}"{% if review_form.rating == value %} checked{% endif %}>
+                  <span>{{ value }} <span aria-hidden="true">★</span></span>
+                </label>
+                {% endfor %}
+              </div>
+              {% if review_errors.rating %}
+              <p class="field-error">{{ review_errors.rating }}</p>
+              {% endif %}
+            </fieldset>
+
+            <div class="field">
+              <label for="review-body">Текст отзыва</label>
+              <textarea id="review-body" name="body" rows="5" minlength="20" maxlength="800" required data-review-body data-limit="800" placeholder="Что оказалось полезным, а что нет">{{ review_form.body }}</textarea>
+              <div class="field-meta">
+                <span>Минимум 20 символов</span>
+                <span data-review-count>{{ review_form.body|length }} / 800</span>
+              </div>
+              {% if review_errors.body %}
+              <p class="field-error">{{ review_errors.body }}</p>
+              {% endif %}
+            </div>
+
+            <button class="button" type="submit">{{ "Сохранить отзыв" if my_review else "Опубликовать отзыв" }}</button>
+          </form>
+        </div>
+        {% else %}
+        <div class="auth-prompt">
+          <div>
+            <h3>Хотите добавить отзыв?</h3>
+            <p>Войдите в аккаунт или зарегистрируйтесь. Это займёт меньше минуты.</p>
+          </div>
+          <div class="auth-prompt-actions">
+            <a class="button button-small" href="{{ url_for('auth.login', next=request.path) }}">Войти</a>
+            <a class="button button-small button-outline" href="{{ url_for('auth.register', next=request.path) }}">Регистрация</a>
+          </div>
+        </div>
+        {% endif %}
+      </section>
+    </div>
+  </div>
+</article>
+{% endblock %}

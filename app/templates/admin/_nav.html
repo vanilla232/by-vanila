@@ -1,0 +1,5 @@
+<nav class="admin-tabs" aria-label="Разделы админки">
+  <a href="{{ url_for('admin.dashboard') }}"{% if request.endpoint == 'admin.dashboard' %} class="is-active" aria-current="page"{% endif %}>Обзор</a>
+  <a href="{{ url_for('admin.reviews') }}"{% if request.endpoint == 'admin.reviews' %} class="is-active" aria-current="page"{% endif %}>Отзывы</a>
+  <a href="{{ url_for('public.home') }}">На сайт</a>
+</nav>

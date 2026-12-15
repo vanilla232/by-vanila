@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% from "_macros.html" import task_row %}
+
+{% block title %}Избранное. by Vanilla{% endblock %}
+{% block description %}Сохранённые подборки инструментов в личном кабинете by Vanilla.{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div class="container">
+    <div class="page-head-row">
+      <div>
+        <p class="eyebrow">личное</p>
+        <h1>Избранное</h1>
+        <p class="page-lead">Подборки, к которым вы хотите вернуться.</p>
+      </div>
+      <div class="page-count">
+        <strong>{{ results|length }}</strong>
+        <span>{{ plural(results|length, "подборка", "подборки", "подборок") }}</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section catalog-body">
+  <div class="container">
+    {% if results %}
+    <div class="row-list" data-reveal>
+      {% for item in results %}
+      {{ task_row(item, loop.index) }}
+      {% endfor %}
+    </div>
+    <p class="favorites-note">Убрать подборку можно на её странице, кнопкой «Убрать из избранного».</p>
+    {% else %}
+    <div class="empty-state" data-reveal>
+      <p class="empty-code">0</p>
+      <h2>Пока пусто</h2>
+      <p>Откройте подборку и нажмите «В избранное». Она появится здесь и будет доступна с любого устройства, где вы вошли в аккаунт.</p>
+      <a class="button" href="{{ url_for('public.catalog') }}">Перейти в каталог</a>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

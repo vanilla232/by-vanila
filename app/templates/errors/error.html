@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }}. by Vanilla{% endblock %}
+{% block description %}{{ message }}{% endblock %}
+
+{% block content %}
+<section class="error-page">
+  <div class="container error-inner" data-reveal>
+    <p class="error-code">{{ code }}</p>
+    <h1>{{ title }}</h1>
+    <p class="error-message">{{ message }}</p>
+    <div class="error-actions">
+      <a class="button" href="{{ url_for('public.home') }}">На главную</a>
+      <a class="button button-outline" href="{{ url_for('public.catalog') }}">В каталог</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

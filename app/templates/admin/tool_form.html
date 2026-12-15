@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf_field %}
+
+{% block title %}{{ "Редактирование инструмента" if tool else "Новый инструмент" }}. Админка. by Vanilla{% endblock %}
+{% block description %}Добавление и редактирование инструмента в подборке.{% endblock %}
+
+{% block content %}
+<section class="admin-page">
+  <div class="container">
+    <div class="admin-head">
+      <div>
+        <p class="eyebrow eyebrow-dark">Админка</p>
+        <h1>{{ "Редактирование инструмента" if tool else "Новый инструмент" }}</h1>
+        <p class="page-lead">Подборка «{{ collection.title }}».</p>
+      </div>
+      <div class="admin-head-actions">
+        <a class="button button-outline" href="{{ url_for('admin.collection_edit', collection_id=collection.id) }}">К подборке</a>
+      </div>
+    </div>
+
+    {% include "admin/_nav.html" %}
+
+    <form class="admin-form-narrow" method="post" novalidate>
+      {{ csrf_field() }}
+      <section class="admin-panel">
+        <div class="panel-heading">
+          <h2>Данные инструмента</h2>
+        </div>
+
+        {% if errors %}
+        <div class="form-error" role="alert">Проверьте поля ниже.</div>
+        {% endif %}
+
+        <div class="field">
+          <label for="tool-name">Название</label>
+          <input id="tool-name" type="text" name="name" value="{{ form.name }}" maxlength="100" required{% if errors.name %} aria-invalid="true" aria-describedby="tool-name-error"{% endif %}>
+          {% if errors.name %}
+          <p class="field-error" id="tool-name-error">{{ errors.name }}</p>
+          {% endif %}
+        </div>
+
+        <div class="field">
+          <label for="tool-url">Ссылка на официальный сайт</label>
+          <input id="tool-url" type="url" name="url" value="{{ form.url }}" maxlength="500" placeholder="https://example.com" required{% if errors.url %} aria-invalid="true" aria-describedby="tool-url-error"{% endif %}>
+          {% if errors.url %}
+          <p class="field-error" id="tool-url-error">{{ errors.url }}</p>
+          {% endif %}
+        </div>
+
+        <div class="field">
+          <label for="tool-verdict">Вердикт</label>
+          <select id="tool-verdict" name="verdict" required{% if errors.verdict %} aria-invalid="true" aria-describedby="tool-verdict-error"{% endif %}>
+            {% for value, label in VERDICT_LABELS.items() %}
+            <option value="{{ value }}"{% if form.verdict == value %} selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+          <p class="field-hint">Вердикт относится к задаче подборки, а не к качеству программы.</p>
+          {% if errors.verdict %}
+          <p class="field-error" id="tool-verdict-error">{{ errors.verdict }}</p>
+          {% endif %}
+        </div>
+
+        <div class="field">
+          <label for="tool-note">Почему он здесь</label>
+          <textarea id="tool-note" name="note" rows="5" maxlength="600" required{% if errors.note %} aria-invalid="true" aria-describedby="tool-note-error"{% endif %}>{{ form.note }}</textarea>
+          <p class="field-hint">Коротко: чем полезен, какие ограничения, кому не подойдёт.</p>
+          {% if errors.note %}
+          <p class="field-error" id="tool-note-error">{{ errors.note }}</p>
+          {% endif %}
+        </div>
+
+        <div class="field field-short">
+          <label for="tool-position">Порядок в списке</label>
+          <input id="tool-position" type="number" name="position" value="{{ form.position }}" min="1" max="99" required{% if errors.position %} aria-invalid="true" aria-describedby="tool-position-error"{% endif %}>
+          {% if errors.position %}
+          <p class="field-error" id="tool-position-error">{{ errors.position }}</p>
+          {% endif %}
+        </div>
+
+        <div class="form-actions">
+          <button class="button" type="submit">{{ "Сохранить инструмент" if tool else "Добавить инструмент" }}</button>
+          <a class="button button-outline" href="{{ url_for('admin.collection_edit', collection_id=collection.id) }}">Отмена</a>
+        </div>
+      </section>
+    </form>
+  </div>
+</section>
+{% endblock %}

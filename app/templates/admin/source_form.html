@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf_field %}
+
+{% block title %}{{ "Редактирование источника" if source else "Новый источник" }}. Админка. by Vanilla{% endblock %}
+{% block description %}Добавление и редактирование официального источника.{% endblock %}
+
+{% block content %}
+<section class="admin-page">
+  <div class="container">
+    <div class="admin-head">
+      <div>
+        <p class="eyebrow eyebrow-dark">Админка</p>
+        <h1>{{ "Редактирование источника" if source else "Новый источник" }}</h1>
+        <p class="page-lead">Подборка «{{ collection.title }}».</p>
+      </div>
+      <div class="admin-head-actions">
+        <a class="button button-outline" href="{{ url_for('admin.collection_edit', collection_id=collection.id) }}">К подборке</a>
+      </div>
+    </div>
+
+    {% include "admin/_nav.html" %}
+
+    <form class="admin-form-narrow" method="post" novalidate>
+      {{ csrf_field() }}
+      <section class="admin-panel">
+        <div class="panel-heading">
+          <h2>Данные источника</h2>
+        </div>
+
+        {% if errors %}
+        <div class="form-error" role="alert">Проверьте поля ниже.</div>
+        {% endif %}
+
+        <div class="field">
+          <label for="source-title">Название источника</label>
+          <input id="source-title" type="text" name="title" value="{{ form.title }}" maxlength="200" required{% if errors.title %} aria-invalid="true" aria-describedby="source-title-error"{% endif %}>
+          {% if errors.title %}
+          <p class="field-error" id="source-title-error">{{ errors.title }}</p>
+          {% endif %}
+        </div>
+
+        <div class="field">
+          <label for="source-publisher">Издатель или компания</label>
+          <input id="source-publisher" type="text" name="publisher" value="{{ form.publisher }}" maxlength="80" required{% if errors.publisher %} aria-invalid="true" aria-describedby="source-publisher-error"{% endif %}>
+          {% if errors.publisher %}
+          <p class="field-error" id="source-publisher-error">{{ errors.publisher }}</p>
+          {% endif %}
+        </div>
+
+        <div class="field">
+          <label for="source-url">Ссылка</label>
+          <input id="source-url" type="url" name="url" value="{{ form.url }}" maxlength="500" placeholder="https://example.com/docs" required{% if errors.url %} aria-invalid="true" aria-describedby="source-url-error"{% endif %}>
+          {% if errors.url %}
+          <p class="field-error" id="source-url-error">{{ errors.url }}</p>
+          {% endif %}
+        </div>
+
+        <div class="form-actions">
+          <button class="button" type="submit">{{ "Сохранить источник" if source else "Добавить источник" }}</button>
+          <a class="button button-outline" href="{{ url_for('admin.collection_edit', collection_id=collection.id) }}">Отмена</a>
+        </div>
+      </section>
+    </form>
+  </div>
+</section>
+{% endblock %}

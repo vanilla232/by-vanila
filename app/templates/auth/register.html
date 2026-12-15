@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf_field %}
+
+{% block title %}Регистрация. by Vanilla{% endblock %}
+{% block description %}Создайте аккаунт by Vanilla, чтобы сохранять подборки и оставлять отзывы.{% endblock %}
+{% block body_class %}auth-page{% endblock %}
+
+{% block content %}
+<section class="auth-section">
+  <div class="container auth-wrap">
+    <div class="auth-card" data-reveal>
+      <p class="auth-kicker">by Vanilla / регистрация</p>
+      <h1>Создать аккаунт</h1>
+      <p class="auth-lead">Имя, email и пароль. Этого достаточно.</p>
+
+      <form class="auth-form" method="post" novalidate>
+        {{ csrf_field() }}
+        {% if next_url %}
+        <input type="hidden" name="next" value="{{ next_url }}">
+        {% endif %}
+
+        <div class="field">
+          <label for="register-name">Имя</label>
+          <input id="register-name" type="text" name="name" value="{{ form.name }}" minlength="2" maxlength="40" autocomplete="name" required{% if errors.name %} aria-invalid="true" aria-describedby="register-name-error"{% endif %}>
+          {% if errors.name %}
+          <p class="field-error" id="register-name-error">{{ errors.name }}</p>
+          {% endif %}
+        </div>
+
+        <div class="field">
+          <label for="register-email">Email</label>
+          <input id="register-email" type="email" name="email" value="{{ form.email }}" maxlength="120" autocomplete="email" required{% if errors.email %} aria-invalid="true" aria-describedby="register-email-error"{% endif %}>
+          {% if errors.email %}
+          <p class="field-error" id="register-email-error">{{ errors.email }}</p>
+          {% endif %}
+        </div>
+
+        <div class="field">
+          <label for="register-password">Пароль</label>
+          <div class="password-field">
+            <input id="register-password" type="password" name="password" minlength="8" maxlength="128" autocomplete="new-password" required{% if errors.password %} aria-invalid="true" aria-describedby="register-password-error"{% endif %}>
+            <button class="password-toggle" type="button" aria-controls="register-password" data-password-toggle>Показать</button>
+          </div>
+          <p class="field-hint">Не короче 8 символов.</p>
+          {% if errors.password %}
+          <p class="field-error" id="register-password-error">{{ errors.password }}</p>
+          {% endif %}
+        </div>
+
+        <div class="field">
+          <label for="register-repeat">Пароль ещё раз</label>
+          <div class="password-field">
+            <input id="register-repeat" type="password" name="password_repeat" autocomplete="new-password" required{% if errors.password_repeat %} aria-invalid="true" aria-describedby="register-repeat-error"{% endif %}>
+            <button class="password-toggle" type="button" aria-controls="register-repeat" data-password-toggle>Показать</button>
+          </div>
+          {% if errors.password_repeat %}
+          <p class="field-error" id="register-repeat-error">{{ errors.password_repeat }}</p>
+          {% endif %}
+        </div>
+
+        <button class="button button-wide" type="submit">Зарегистрироваться</button>
+      </form>
+
+      <p class="auth-switch">Уже есть аккаунт? <a href="{{ url_for('auth.login', next=next_url) if next_url else url_for('auth.login') }}">Войти</a></p>
+    </div>
+  </div>
+</section>
+{% endblock %}

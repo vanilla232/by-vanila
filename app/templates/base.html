@@ -1,0 +1,113 @@
+{% from "_macros.html" import csrf_field %}
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}by Vanilla{% endblock %}</title>
+  <meta name="description" content="{% block description %}Подборки инструментов под конкретную задачу. Вердикты, официальные источники и отзывы.{% endblock %}">
+  <meta name="theme-color" content="#0c0c10">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <link rel="icon" href="{{ url_for('static', filename='img/favicon.svg') }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="{% block body_class %}{% endblock %}">
+  <a class="skip-link" href="#main">Перейти к содержанию</a>
+  <div class="scroll-progress" aria-hidden="true" data-scroll-progress></div>
+
+  <header class="site-header" data-header>
+    <div class="container header-row">
+      <a class="brand" href="{{ url_for('public.home') }}" aria-label="by Vanilla, на главную">
+        <span class="brand-by">by</span>
+        <span class="brand-name">Vanilla</span>
+      </a>
+
+      <button class="nav-toggle" type="button" aria-controls="site-nav" aria-expanded="false" data-nav-toggle>
+        <span class="nav-toggle-lines" aria-hidden="true"></span>
+        <span class="sr-only">Открыть меню</span>
+      </button>
+
+      <div class="header-panel" id="site-nav" data-nav>
+        <nav class="site-nav" aria-label="Основная навигация">
+          <ul class="nav-list">
+            <li><a href="{{ url_for('public.catalog') }}"{% if request.endpoint in ['public.catalog', 'public.collection_detail'] %} aria-current="page"{% endif %}>Подборки</a></li>
+            <li><a href="{{ url_for('public.method') }}"{% if request.endpoint == 'public.method' %} aria-current="page"{% endif %}>Правила</a></li>
+            {% if current_user %}
+            <li><a href="{{ url_for('public.favorites') }}"{% if request.endpoint == 'public.favorites' %} aria-current="page"{% endif %}>Избранное</a></li>
+            {% endif %}
+            {% if current_user and current_user.role == 'admin' %}
+            <li><a href="{{ url_for('admin.dashboard') }}"{% if request.blueprint == 'admin' %} aria-current="page"{% endif %}>Админка</a></li>
+            {% endif %}
+          </ul>
+        </nav>
+
+        <div class="header-actions">
+          {% if current_user %}
+          <span class="user-name">{{ current_user.name }}</span>
+          <form method="post" action="{{ url_for('auth.logout') }}">
+            {{ csrf_field() }}
+            <button class="button button-small button-ghost" type="submit">Выйти</button>
+          </form>
+          {% else %}
+          <a class="header-link" href="{{ url_for('auth.login') }}">Войти</a>
+          <a class="button button-small" href="{{ url_for('auth.register') }}">Регистрация</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </header>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+  <div class="flash-stack" aria-live="polite">
+    {% for category, message in messages %}
+    <div class="flash flash-{{ category }}">
+      <span>{{ message }}</span>
+      <button class="flash-close" type="button" aria-label="Закрыть сообщение" data-flash-close>×</button>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+  {% endwith %}
+
+  <main id="main">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <a class="brand brand-footer" href="{{ url_for('public.home') }}" aria-label="by Vanilla, на главную">
+          <span class="brand-by">by</span>
+          <span class="brand-name">Vanilla</span>
+        </a>
+        <p>Подборки инструментов под конкретную задачу. Без воды, без партнёрских ссылок.</p>
+      </div>
+      <div class="footer-column">
+        <p class="footer-title">Разделы</p>
+        <a href="{{ url_for('public.catalog') }}">Все подборки</a>
+        <a href="{{ url_for('public.method') }}">Правила отбора</a>
+        <a href="https://github.com/vanilla232" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </div>
+      <div class="footer-column">
+        <p class="footer-title">Аккаунт</p>
+        {% if current_user %}
+        <a href="{{ url_for('public.favorites') }}">Избранное</a>
+        {% if current_user.role == 'admin' %}
+        <a href="{{ url_for('admin.dashboard') }}">Админка</a>
+        {% endif %}
+        {% else %}
+        <a href="{{ url_for('auth.login') }}">Войти</a>
+        <a href="{{ url_for('auth.register') }}">Регистрация</a>
+        {% endif %}
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <span>© {{ current_year }} by Vanilla</span>
+      <span>Учебный проект по веб-программированию</span>
+    </div>
+  </footer>
+
+  <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+</body>
+</html>

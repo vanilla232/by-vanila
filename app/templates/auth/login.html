@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf_field %}
+
+{% block title %}Вход. by Vanilla{% endblock %}
+{% block description %}Войдите в аккаунт by Vanilla, чтобы сохранять подборки и оставлять отзывы.{% endblock %}
+{% block body_class %}auth-page{% endblock %}
+
+{% block content %}
+<section class="auth-section">
+  <div class="container auth-wrap">
+    <div class="auth-card" data-reveal>
+      <p class="auth-kicker">by Vanilla / вход</p>
+      <h1>Вход</h1>
+      <p class="auth-lead">Аккаунт нужен для избранного и отзывов.</p>
+
+      {% if errors.form %}
+      <div class="form-error" role="alert">{{ errors.form }}</div>
+      {% endif %}
+
+      <form class="auth-form" method="post" novalidate>
+        {{ csrf_field() }}
+        {% if next_url %}
+        <input type="hidden" name="next" value="{{ next_url }}">
+        {% endif %}
+
+        <div class="field">
+          <label for="login-email">Email</label>
+          <input id="login-email" type="email" name="email" value="{{ form.email }}" autocomplete="email" required>
+        </div>
+
+        <div class="field">
+          <label for="login-password">Пароль</label>
+          <div class="password-field">
+            <input id="login-password" type="password" name="password" autocomplete="current-password" required>
+            <button class="password-toggle" type="button" aria-controls="login-password" data-password-toggle>Показать</button>
+          </div>
+        </div>
+
+        <label class="checkbox-row">
+          <input type="checkbox" name="remember" value="1">
+          <span>Запомнить меня на 30 дней</span>
+        </label>
+
+        <button class="button button-wide" type="submit">Войти</button>
+      </form>
+
+      <p class="auth-switch">Нет аккаунта? <a href="{{ url_for('auth.register', next=next_url) if next_url else url_for('auth.register') }}">Зарегистрироваться</a></p>
+    </div>
+  </div>
+</section>
+{% endblock %}
